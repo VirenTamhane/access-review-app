@@ -12,6 +12,7 @@ createRoot(document.getElementById("root")!).render(
       authorizationParams={{
         redirect_uri: window.location.origin,
         audience: "https://access-review-api",
+        scope: "openid profile email review:access",
       }}
     >
       <App />
