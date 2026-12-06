@@ -10,23 +10,23 @@ Reviewers log in through an OIDC identity provider, see every user's access acro
 
 **Authentication gate — the app requires login:**
 
-![Login gate](screenshots/login-gate.png)
+![Login gate](frontend/screenshots/login-gate.png)
 
 **OIDC login via Auth0 (industry-standard identity provider):**
 
-![Auth0 login](screenshots/auth0-login.png)
+![Auth0 login](frontend/screenshots/auth0-login.png)
 
 **Authenticated reviewer certifying and revoking access:**
 
-![Working app](screenshots/app-logged-in.png)
+![Working app](frontend/screenshots/app-logged-in.png)
 
 **RBAC enforced at the backend — unauthenticated API requests are rejected with 401:**
 
-![API returns 401 without a token](screenshots/api-401.png)
+![API returns 401 without a token](frontend/screenshots/api-401.png)
 
 **Role-based access control configured in Auth0 (reviewer role with review:access permission):**
 
-![Auth0 RBAC](screenshots/auth0-rbac.png)
+![Auth0 RBAC](frontend/screenshots/auth0-rbac.png)
 
 ## Architecture
 
