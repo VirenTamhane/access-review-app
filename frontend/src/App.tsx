@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
+import { useAuth0 } from '@auth0/auth0-react';
 
 interface AccessRecord {
   id: number;
@@ -9,32 +10,70 @@ interface AccessRecord {
 }
 
 function App() {
+  const {
+    isAuthenticated,
+    isLoading,
+    loginWithRedirect,
+    logout,
+    user,
+    getAccessTokenSilently,
+  } = useAuth0();
+
   const [records, setRecords] = useState<AccessRecord[]>([]);
 
   const loadRecords = () => {
-    fetch("http://localhost:8080/api/access-records")
+    fetch('http://localhost:8080/api/access-records')
       .then((res) => res.json())
       .then((data) => setRecords(data));
   };
 
   useEffect(() => {
-    loadRecords();
-  }, []);
+    if (isAuthenticated) {
+      loadRecords();
+    }
+  }, [isAuthenticated]);
 
-  const updateStatus = (id: number, action: string) => {
-    fetch(`http://localhost:8080/api/access-records/${id}/${action}`, {
-      method: "POST",
-    }).then(() => loadRecords());
+  const updateStatus = async (id: number, action: string) => {
+    const token = await getAccessTokenSilently();
+    await fetch(`http://localhost:8080/api/access-records/${id}/${action}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    loadRecords();
   };
 
+  if (isLoading) {
+    return <div style={{ padding: 40 }}>Loading...</div>;
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div style={{ maxWidth: 900, margin: '80px auto', fontFamily: 'sans-serif', textAlign: 'center' }}>
+        <h1>Access Review</h1>
+        <p>Please log in to review access.</p>
+        <button onClick={() => loginWithRedirect()} style={{ padding: '10px 24px', fontSize: 16 }}>
+          Log In
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div
-      style={{ maxWidth: 900, margin: "40px auto", fontFamily: "sans-serif" }}
-    >
-      <h1>Access Review</h1>
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
+    <div style={{ maxWidth: 900, margin: '40px auto', fontFamily: 'sans-serif' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h1>Access Review</h1>
+        <div>
+          <span style={{ marginRight: 12 }}>{user?.name || user?.email}</span>
+          <button onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}>
+            Log Out
+          </button>
+        </div>
+      </div>
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
-          <tr style={{ textAlign: "left", borderBottom: "2px solid #ccc" }}>
+          <tr style={{ textAlign: 'left', borderBottom: '2px solid #ccc' }}>
             <th style={{ padding: 8 }}>User</th>
             <th style={{ padding: 8 }}>System</th>
             <th style={{ padding: 8 }}>Access Level</th>
@@ -44,18 +83,14 @@ function App() {
         </thead>
         <tbody>
           {records.map((record) => (
-            <tr key={record.id} style={{ borderBottom: "1px solid #eee" }}>
+            <tr key={record.id} style={{ borderBottom: '1px solid #eee' }}>
               <td style={{ padding: 8 }}>{record.userName}</td>
               <td style={{ padding: 8 }}>{record.systemName}</td>
               <td style={{ padding: 8 }}>{record.accessLevel}</td>
               <td style={{ padding: 8 }}>{record.status}</td>
               <td style={{ padding: 8 }}>
-                <button onClick={() => updateStatus(record.id, "certify")}>
-                  Certify
-                </button>{" "}
-                <button onClick={() => updateStatus(record.id, "revoke")}>
-                  Revoke
-                </button>
+                <button onClick={() => updateStatus(record.id, 'certify')}>Certify</button>{' '}
+                <button onClick={() => updateStatus(record.id, 'revoke')}>Revoke</button>
               </td>
             </tr>
           ))}
