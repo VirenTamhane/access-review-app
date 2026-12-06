@@ -1,0 +1,22 @@
+# Compiled output and build
+build/
+target/
+bin/
+*.class
+
+# Gradle
+.gradle/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Secrets and local config - Never commit
+application-local.properties
+*.env
+.env
+
+# OS
+.DS_Store
+Thumbs.db
